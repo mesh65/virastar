@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>بسم الله الرحمن الرحیم</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            direction: rtl;
+            background: linear-gradient(135deg, #f0f4f8, #e0e7ff);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        textarea {
+            width: 90%;
+            height: 180px;
+            margin: 15px auto;
+            padding: 15px;
+            font-family: inherit;
+            resize: vertical;
+            border: 2px solid #d1d9e6;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: border-color 0.3s ease;
+            display: block;
+        }
+        textarea:focus {
+            border-color: #6b7280;
+            outline: none;
+        }
+        #input {
+            background-color: #ecf0f1;
+        }
+        #output {
+            background-color: #d5f5e3;
+        }
+        #copyButton {
+            display: block;
+            width: 120px;
+            margin: 15px auto;
+            padding: 12px;
+            background: linear-gradient(45deg, #34c759, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+        #copyButton:hover {
+            background: linear-gradient(45deg, #2ecc71, #34c759);
+            transform: scale(1.05);
+        }
+        #copyButton:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <h1>✨ معرفت به نورانیت ✨</h1>
+    <textarea id="input" placeholder="متن خود را اینجا وارد کنید..."></textarea>
+    <textarea id="output" placeholder="خروجی پاکسازی شده اینجا نمایش داده می‌شود..." readonly></textarea>
+    <button id="copyButton" onclick="copyText()">کپی متن</button>
+
+    <script>
+        (function (name, global, definition) {
+  if (typeof module !== 'undefined') module.exports = definition();
+  else if (typeof define === 'function' && typeof define.amd === 'object') define(definition);
+  else if (typeof window !== 'undefined') window[name] = definition();
+  else global[name] = definition();
+}('Virastar', this, function () {
+  function Virastar (text, options) {
+    if (!(this instanceof Virastar)) {
+      return new Virastar(text, options);
+    }
+
+    text = text || {};
+
+    if (typeof text === 'object') {
+      this.opts = parseOptions(text);
+    } else if (typeof text === 'string') {
+      this.opts = parseOptions(options || {});
+      return cleanup(text);
+    }
+
+    return this;
+  }
+
+  function parseOptions (options) {
+    var parsed = Object.assign({}, defaults);
+
+    for (var i in parsed) {
+      if (options.hasOwnProperty(i)) {
+        parsed[i] = options[i];
+      }
+    }
+
+    return parsed;
+  }
+
+  function charReplace (text, fromBatch, toBatch) {
+    var fromChars = fromBatch.split('');
+    var toChars = toBatch.split('');
+    for (var i in fromChars) {
+      text = text.replace(newRegExp(fromChars[i]), toChars[i]);
+    }
+    return text;
+  }
+
+  function arrReplace (text, array) {
+    for (var i in array) {
+      if (array.hasOwnProperty(i)) {
+        text = text.replace(newRegExp('[' + array[i] + ']'), i);
+      }
+    }
+    return text;
+  }
+
+  function newRegExp (pattern, flags) {
+    return new RegExp(pattern, flags || 'g');
+  }
+
+  var charsPersian = 'ءاآأإئؤبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیةيك';
+
+  var charsDiacritic = 'ًٌٍَُِّْ';
+
+  var patternURI = "([A-Za-z][A-Za-z0-9+\\-.]*):(?:(//)(?:((?:[A-Za-z0-9\\-._~!$&'()*+,;=:]|%[0-9A-Fa-f]{2})*)@)?((?:\\[(?:(?:(?:(?:[0-9A-Fa-f]{1,4}:){6}|::(?:[0-9A-Fa-f]{1,4}:){5}|(?:[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,1}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){3}|(?:(?:[0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){2}|(?:(?:[0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}:|(?:(?:[0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})?::)(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))|(?:(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})?::)|[Vv][0-9A-Fa-f]+\\.[A-Za-z0-9\\-._~!$&'()*+,;=:]+)\\]|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)|(?:[A-Za-z0-9\\-._~!$&'()*+,;=]|%[0-9A-Fa-f]{2})*))(?::([0-9]*))?((?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)|/((?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})+(?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)?)|((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})+(?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)|)(?:\\?((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*))?(?:\\#((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*))?";
+  var patternAfter = '\\s.,;،؛!؟?"\'()[\\]{}“”«»';
+
+  var defaults = {
+    cleanup_begin_and_end: true,
+    cleanup_extra_marks: true,
+    cleanup_kashidas: true,
+    cleanup_line_breaks: true,
+    cleanup_rlm: true,
+    cleanup_spacing: true,
+    cleanup_zwnj: true,
+    decode_htmlentities: true,
+    fix_arabic_numbers: true,
+    fix_dashes: true,
+    fix_diacritics: false,
+    fix_english_numbers: true,
+    fix_english_quotes_pairs: true,
+    fix_english_quotes: true,
+    fix_hamzeh: true,
+    fix_hamzeh_arabic: false,
+    fix_misc_non_persian_chars: true,
+    fix_misc_spacing: true,
+    fix_numeral_symbols: true,
+    fix_perfix_spacing: true,
+    fix_persian_glyphs: true,
+    fix_punctuations: true,
+    fix_question_mark: true,
+    fix_spacing_for_braces_and_quotes: true,
+    fix_spacing_for_punctuations: true,
+    fix_suffix_misc: true,
+    fix_suffix_spacing: true,
+    fix_three_dots: true,
+    kashidas_as_parenthetic: true,
+    markdown_normalize_braces: true,
+    markdown_normalize_lists: true,
+    normalize_dates: true,
+    normalize_ellipsis: true,
+    normalize_eol: true,
+    preserve_braces: false,
+    preserve_brackets: false,
+    preserve_comments: true,
+    preserve_entities: true,
+    preserve_frontmatter: true,
+    preserve_HTML: true,
+    preserve_nbsps: true,
+    preserve_URIs: true,
+    remove_diacritics: false,
+    skip_markdown_ordered_lists_numbers_conversion: false
+  };
+
+  var digits = '۱۲۳۴۵۶۷۸۹۰';
+
+  var entities = {
+    'sbquo;': '\u201a',
+    'lsquo;': '\u2018',
+    'lsquor;': '\u201a',
+    'ldquo;': '\u201c',
+    'ldquor;': '\u201e',
+    'rdquo;': '\u201d',
+    'rdquor;': '\u201d',
+    'rsquo;': '\u2019',
+    'rsquor;': '\u2019',
+    'apos;': '\'',
+    'QUOT;': '"',
+    'QUOT': '"',
+    'quot;': '"',
+    'quot': '"',
+    'zwj;': '\u200d',
+    'ZWNJ;': '\u200c',
+    'zwnj;': '\u200c',
+    'shy;': '\u00ad'
+  };
+
+  var glyphs = {
+    '\u200cه': 'ﻫ',
+    'ی\u200c': 'ﻰﻲ',
+    'ﺃ': 'ﺄﺃ',
+    'ﺁ': 'ﺁﺂ',
+    'ﺇ': 'ﺇﺈ',
+    'ا': 'ﺎا',
+    'ب': 'ﺏﺐﺑﺒ',
+    'پ': 'ﭖﭗﭘﭙ',
+    'ت': 'ﺕﺖﺗﺘ',
+    'ث': 'ﺙﺚﺛﺜ',
+    'ج': 'ﺝﺞﺟﺠ',
+    'چ': 'ﭺﭻﭼﭽ',
+    'ح': 'ﺡﺢﺣﺤ',
+    'خ': 'ﺥﺦﺧﺨ',
+    'د': 'ﺩﺪ',
+    'ذ': 'ﺫﺬ',
+    'ر': 'ﺭﺮ',
+    'ز': 'ﺯﺰ',
+    'ژ': 'ﮊﮋ',
+    'س': 'ﺱﺲﺳﺴ',
+    'ش': 'ﺵﺶﺷﺸ',
+    'ص': 'ﺹﺺﺻﺼ',
+    'ض': 'ﺽﺾﺿﻀ',
+    'ط': 'ﻁﻂﻃﻄ',
+    'ظ': 'ﻅﻆﻇﻈ',
+    'ع': 'ﻉﻊﻋﻌ',
+    'غ': 'ﻍﻎﻏﻐ',
+    'ف': 'ﻑﻒﻓﻔ',
+    'ق': 'ﻕﻖﻗﻘ',
+    'ک': 'ﮎﮏﮐﮑﻙﻚﻛﻜ',
+    'گ': 'ﮒﮓﮔﮕ',
+    'ل': 'ﻝﻞﻟﻠ',
+    'م': 'ﻡﻢﻣﻤ',
+    'ن': 'ﻥﻦﻧﻨ',
+    'ه': 'ﻩﻪﻫﻬ',
+    'هٔ': 'ﮤﮥ',
+    'و': 'ﻭﻮ',
+    'ﺅ': 'ﺅﺆ',
+    'ی': 'ﯼﯽﯾﯿﻯﻰﻱﻲﻳﻴ',
+    'ئ': 'ﺉﺊﺋﺌ',
+    'لا': 'ﻼ',
+    'ﻹ': 'ﻺ',
+    'ﻷ': 'ﻸ',
+    'ﻵ': 'ﻶ'
+  };
+
+  function cleanup (text, options) {
+    if (typeof text !== 'string') {
+      throw new TypeError('Expected a String, but received ' + typeof text);
+    }
+
+    if (!text.trim()) {
+      return text;
+    }
+
+    var opts = options ? parseOptions(options) : this.opts;
+
+    text = ' ' + text + ' ';
+
+    if (opts.preserve_frontmatter) {
+      var frontmatter = [];
+      text = text.replace(/^ ---[\S\s]*?---\n/g, function (matched) {
+        frontmatter.push(matched);
+        return ' __FRONTMATTER__PRESERVER__ ';
+      });
+    }
+
+    if (opts.preserve_HTML) {
+      var html = [];
+      text = text.replace(/<\/?[a-z][^>]*?>/gi, function (matched) {
+        html.push(matched);
+        return ' __HTML__PRESERVER__ ';
+      });
+    }
+
+    if (opts.preserve_comments) {
+      var comments = [];
+      text = text.replace(/<!--[\s\S]*?-->/g, function (matched) {
+        comments.push(matched);
+        return ' __COMMENT__PRESERVER__ ';
+      });
+    }
+
+    if (opts.preserve_brackets) {
+      var brackets = [];
+      text = text.replace(/(\[.*?\])/g, function (matched) {
+        brackets.push(matched);
+        return ' __BRACKETS__PRESERVER__ ';
+      });
+    }
+
+    if (opts.preserve_braces) {
+      var braces = [];
+      text = text.replace(/(\{.*?\})/g, function (matched) {
+        braces.push(matched);
+        return ' __BRACES__PRESERVER__ ';
+      });
+    }
+
+    if (opts.preserve_URIs) {
+      var mdlinks = [];
+      var uris = [];
+
+      text = text.replace(/]\((.*?)\)/g, function (matched, link) {
+        if (link) {
+          mdlinks.push(link.trim());
+          return '](__MD_LINK__PRESERVER__)';
+        }
+        return matched;
+      });
+
+      text = text.replace(newRegExp(patternURI), function (matched) {
+        uris.push(matched);
+        return ' __URI__PRESERVER__ ';
+      });
+    }
+
+    if (opts.preserve_nbsps) {
+      var nbsps = [];
+      text = text.replace(/ | /gi, function (matched) {
+        nbsps.push(matched);
+        return ' __NBSPS__PRESERVER__ ';
+      });
+    }
+
+    if (opts.decode_htmlentities) {
+      text = decodeHTMLEntities(text);
+    }
+
+    if (opts.preserve_entities) {
+      var entities = [];
+      text = text.replace(/&(#?[^;\W]+;?)/g, function (matched) {
+        entities.push(matched);
+        return ' __ENTITIES__PRESERVER__ ';
+      });
+    }
+
+    if (opts.normalize_eol) {
+      text = normalizeEOL(text);
+    }
+
+    if (opts.fix_persian_glyphs) {
+      text = fixPersianGlyphs(text);
+    }
+
+    if (opts.fix_dashes) {
+      text = fixDashes(text);
+    }
+
+    if (opts.fix_three_dots) {
+      text = fixThreeDots(text);
+    }
+
+    if (opts.normalize_ellipsis) {
+      text = normalizeEllipsis(text);
+    }
+
+    if (opts.fix_english_quotes_pairs) {
+      text = fixEnglishQuotesPairs(text);
+    }
+
+    if (opts.fix_english_quotes) {
+      text = fixEnglishQuotes(text);
+    }
+
+    if (opts.fix_hamzeh) {
+      if (opts.fix_hamzeh_arabic) {
+        text = fixHamzehArabic(text);
+      }
+
+      text = fixHamzeh(text);
+    } else if (opts.fix_suffix_spacing) {
+      if (opts.fix_hamzeh_arabic) {
+        text = fixHamzehArabicAlt(text);
+      }
+
+      text = fixSuffixSpacingHamzeh(text);
+    }
+
+    if (opts.cleanup_rlm) {
+      text = cleanupRLM(text);
+    }
+
+    if (opts.cleanup_zwnj) {
+      text = cleanupZWNJ(text);
+    }
+
+    if (opts.fix_arabic_numbers) {
+      text = fixArabicNumbers(text);
+    }
+
+    text = text.replace(/(^|\s+)([[({"'“«]?)(\S+)([\])}"'”»]?)(?=($|\s+))/g,
+      function (matched, before, leadings, word, trailings, after) {
+        if (word.match(/[a-zA-Z\-_]{2,}/g)) {
+          return matched;
+        }
+
+        if (word.match(/%(?:\d+\$)?[+-]?(?:[ 0]|'.{1})?-?\d*(?:\.\d+)?[bcdeEufFgGosxX]/g)) {
+          return matched;
+        }
+
+        if (word.match(/&#\d+;/g)) {
+          return matched;
+        }
+
+        if (opts.skip_markdown_ordered_lists_numbers_conversion && (matched + trailings + after).match(/(?:(?:\r?\n)|(?:\r\n?)|(?:^|\n))\d+\.\s/)) {
+          return matched;
+        }
+
+        if (opts.fix_english_numbers) {
+          matched = fixEnglishNumbers(matched);
+        }
+
+        if (opts.fix_numeral_symbols) {
+          matched = fixNumeralSymbols(matched);
+        }
+
+        if (opts.fix_punctuations) {
+          matched = fixPunctuations(matched);
+        }
+
+        if (opts.fix_misc_non_persian_chars) {
+          matched = fixMiscNonPersianChars(matched);
+        }
+
+        if (opts.fix_question_mark) {
+          matched = fixQuestionMark(matched);
+        }
+
+        return matched;
+      }
+    );
+
+    if (opts.normalize_dates) {
+      text = normalizeDates(text);
+    }
+
+    if (opts.fix_perfix_spacing) {
+      text = fixPerfixSpacing(text);
+    }
+
+    if (opts.fix_suffix_spacing) {
+      text = fixSuffixSpacing(text);
+    }
+
+    if (opts.fix_suffix_misc) {
+      text = fixSuffixMisc(text);
+    }
+
+    if (opts.fix_spacing_for_braces_and_quotes) {
+      text = fixBracesSpacing(text);
+    }
+
+    if (opts.cleanup_extra_marks) {
+      text = cleanupExtraMarks(text);
+    }
+
+    if (opts.fix_spacing_for_punctuations) {
+      text = fixPunctuationSpacing(text);
+    }
+
+    if (opts.kashidas_as_parenthetic) {
+      text = kashidasAsParenthetic(text);
+    }
+
+    if (opts.cleanup_kashidas) {
+      text = cleanupKashidas(text);
+    }
+
+    if (opts.markdown_normalize_braces) {
+      text = markdownNormalizeBraces(text);
+    }
+
+    if (opts.markdown_normalize_lists) {
+      text = markdownNormalizeLists(text);
+    }
+
+    if (opts.fix_spacing_for_braces_and_quotes) {
+      text = fixBracesSpacingInside(text);
+    }
+
+    if (opts.fix_misc_spacing) {
+      text = fixMiscSpacing(text);
+    }
+
+    if (opts.remove_diacritics) {
+      text = removeDiacritics(text);
+    } else if (opts.fix_diacritics) {
+      text = fixDiacritics(text);
+    }
+
+    if (opts.cleanup_spacing) {
+      text = cleanupSpacing(text);
+    }
+
+    if (opts.cleanup_zwnj) {
+      text = cleanupZWNJLate(text);
+    }
+
+    if (opts.cleanup_line_breaks) {
+      text = cleanupLineBreaks(text);
+    }
+
+    if (opts.preserve_entities) {
+      text = text.replace(/[ ]?__ENTITIES__PRESERVER__[ ]?/g, function () {
+        return entities.shift();
+      });
+    }
+
+    if (opts.preserve_nbsps) {
+      text = text.replace(/[ ]?__NBSPS__PRESERVER__[ ]?/g, function () {
+        return nbsps.shift();
+      });
+    }
+
+    if (opts.preserve_URIs) {
+      text = text.replace(/__MD_LINK__PRESERVER__/g, function () {
+        return mdlinks.shift();
+      });
+
+      text = text.replace(/[ ]?__URI__PRESERVER__[ ]?/g, function () {
+        return uris.shift();
+      });
+    }
+
+    if (opts.preserve_braces) {
+      text = text.replace(/[ ]?__BRACES__PRESERVER__[ ]?/g, function () {
+        return braces.shift();
+      });
+    }
+
+    if (opts.preserve_brackets) {
+      text = text.replace(/[ ]?__BRACKETS__PRESERVER__[ ]?/g, function () {
+        return brackets.shift();
+      });
+    }
+
+    if (opts.preserve_comments) {
+      text = text.replace(/[ ]?__COMMENT__PRESERVER__[ ]?/g, function () {
+        return comments.shift();
+      });
+    }
+
+    if (opts.preserve_HTML) {
+      text = text.replace(/[ ]?__HTML__PRESERVER__[ ]?/g, function () {
+        return html.shift();
+      });
+    }
+
+    if (opts.preserve_frontmatter) {
+      text = text.replace(/[ ]?__FRONTMATTER__PRESERVER__[ ]?/g, function () {
+        return frontmatter.shift();
+      });
+    }
+
+    if (opts.cleanup_begin_and_end) {
+      text = cleanupBeginAndEnd(text);
+    } else {
+      text = text.replace(/^[ ]/g, '').replace(/[ ]$/g, '');
+    }
+
+    return text;
+  }
+
+  function cleanupZWNJ (text) {
+    return text
+      .replace(/\u00ad/g, '\u200c')
+      .replace(/\u200c{2,}/g, '\u200c')
+      .replace(/\u200c([\w\s0-9۰-۹[\](){}«»“”.…,:;?!$%@#*=+\-/\\،؛٫٬×٪؟ـ])/g, '$1')
+      .replace(/([\w\s0-9۰-۹[\](){}«»“”.…,:;?!$%@#*=+\-/\\،؛٫٬×٪؟ـ])\u200c/g, '$1')
+      .replace(/(^\u200c|\u200c$)/gm, '');
+  }
+
+  function cleanupZWNJLate (text) {
+    return text
+      .replace(/([إأةؤورزژاآدذ،؛,:«»\\/@#$٪×*()ـ\-=|])\u200c/g, '$1');
+  }
+
+  function decodeHTMLEntities (text) {
+    return text.replace(/&(#?[^;\W]+;?)/g, function (matched, match) {
+      var n;
+      if ((n = /^#(\d+);?$/.exec(match))) {
+        return String.fromCharCode(parseInt(n[1], 10));
+      } else if ((n = /^#[Xx]([A-Fa-f0-9]+);?/.exec(match))) {
+        return String.fromCharCode(parseInt(n[1], 16));
+      } else {
+        var hasSemi = /;$/.test(match);
+        var withoutSemi = hasSemi ? match.replace(/;$/, '') : match;
+        var target = entities[withoutSemi] || (hasSemi && entities[match]);
+
+        if (typeof target === 'number') {
+          return String.fromCharCode(target);
+        } else if (typeof target === 'string') {
+          return target;
+        } else {
+          return '&' + match;
+        }
+      }
+    });
+  }
+
+  function normalizeEOL (text) {
+    return text
+      .replace(/(\r?\n)|(\r\n?)/g, '\n');
+  }
+
+  function fixDashes (text) {
+    return text
+      .replace(/-{3}/g, '—')
+      .replace(/-{2}/g, '–');
+  }
+
+  function fixThreeDots (text) {
+    return text
+      .replace(/\.([ ]+)(?=[.])/g, '.')
+      .replace(/[ \t]*\.{3,}/g, '…');
+  }
+
+  function normalizeEllipsis (text) {
+    return text
+      .replace(/(…){2,}/g, '…')
+      .replace(/([ ]{1,})*…[ \t\u200c]*/g, '$1… ');
+  }
+
+  function fixEnglishQuotesPairs (text) {
+    return text
+      .replace(/(“)(.+?)(”)/g, '«$2»');
+  }
+
+  function fixEnglishQuotes (text) {
+    return text
+      .replace(/(["'`]+)(.+?)(\1)/g, '«$2»');
+  }
+
+  function fixHamzeh (text) {
+    var replacement = '$1هٔ$3';
+    return text
+      .replace(/(\S)(ه[\s\u200c\u200e]+[یي])([\s\u200c\u200e])/g, replacement)
+      .replace(/(\S)(ه[\s\u200c\u200e]?\u0621)([\s\u200c\u200e])/g, replacement)
+      .replace(/(ۀ|هٓ)/g, 'هٔ');
+  }
+
+  function fixHamzehArabic (text) {
+    return text
+      .replace(/(\S)ة([\s\u200c\u200e])/g, '$1هٔ$2');
+  }
+
+  function fixHamzehArabicAlt (text) {
+    return text
+      .replace(/(\S)ة([\s\u200c\u200e])/g, '$1ه‌ی$2');
+  }
+
+  function cleanupRLM (text) {
+    return text
+      .replace(/([^a-zA-Z\-_])(\u200F)/g, '$1\u200c');
+  }
+
+  function fixPersianGlyphs (text) {
+    return arrReplace(text, glyphs);
+  }
+
+  function fixMiscNonPersianChars (text) {
+    return charReplace(text, 'كڪيىۍېہە', 'ککییییههه');
+  }
+
+  function fixEnglishNumbers (text) {
+    return charReplace(text, '1234567890', digits);
+  }
+
+  function fixArabicNumbers (text) {
+    return charReplace(text, '١٢٣٤٥٦٧٨٩٠', digits);
+  }
+
+  function convertPersianNumbers (text) {
+    return text.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (char) {
+      return char.charCodeAt(0) & 0xf;
+    });
+  }
+
+  function fixNumeralSymbols (text) {
+    return text
+      .replace(/([۰-۹]) ?%/g, '$1٪')
+      .replace(/([۰-۹])\.(?=[۰-۹])/g, '$1٫')
+      .replace(/([۰-۹]),(?=[۰-۹])/g, '$1٬');
+  }
+
+  function normalizeDates (text) {
+    return text
+      .replace(/([0-9۰-۹]{1,2})([/-])([0-9۰-۹]{1,2})\2([0-9۰-۹]{4})/g, function (matched, day, delimiter, month, year) {
+        return year + '/' + month + '/' + day;
+      });
+  }
+
+  function fixPunctuations (text) {
+    return charReplace(text, ',;', '،؛');
+  }
+
+  function fixQuestionMark (text) {
+    return text
+      .replace(/(\?)/g, '\u061F');
+  }
+
+  function fixPerfixSpacing (text) {
+    var replacement = '$1\u200c$3';
+    return text
+      .replace(/((\s|^)ن?می) ([^ ])/g, replacement)
+      .replace(/((\s|^)بی) ([^ ])/g, replacement);
+  }
+
+  function fixSuffixSpacing (text) {
+    var replacement = '$1\u200c$2';
+    return text
+      .replace(newRegExp('([' + charsPersian + charsDiacritic + ']) (ها(ی)?[' + patternAfter + '])'), replacement)
+      .replace(newRegExp('([' + charsPersian + charsDiacritic + ']) ((ام|ات|اش|ای|اید|ایم|اند|مان|تان|شان)[' + patternAfter + '])'), replacement)
+      .replace(newRegExp('([' + charsPersian + charsDiacritic + ']) (تر((ی)|(ین))?[' + patternAfter + '])'), replacement)
+      .replace(newRegExp('([' + charsPersian + charsDiacritic + ']) ((هایی|هایم|هایت|هایش|هایمان|هایتان|هایشان)[' + patternAfter + '])'), replacement);
+  }
+
+  function fixSuffixSpacingHamzeh (text) {
+    var replacement = '$1\u0647\u200c\u06cc$3';
+    return text
+      .replace(/(\S)(ه[\s\u200c]+[یي])([\s\u200c])/g, replacement)
+      .replace(/(\S)(ه[\s\u200c]?\u0621)([\s\u200c])/g, replacement)
+      .replace(/(\S)(ه[\s\u200c]?\u0654)([\s\u200c])/g, replacement);
+  }
+
+  function fixSuffixMisc (text) {
+    return text
+      .replace(/(\S)ه[\u200c\u200e][ئی]ی([\s\u200c\u200e])/g, '$1ه\u200cای$2');
+  }
+
+  function cleanupExtraMarks (text) {
+    return text
+      .replace(/([؟?!])([ ]+)(?=[؟?!])/g, '$1')
+      .replace(/(!){2,}/g, '$1')
+      .replace(/(\u061F|\?){2,}/g, '$1')
+      .replace(/(!)([ \t]*)([\u061F?])/g, '$3$1');
+  }
+
+  function kashidasAsParenthetic (text) {
+    return text
+      .replace(/(\s)\u0640+/g, '$1–')
+      .replace(/\u0640+(\s)/g, '–$1');
+  }
+
+  function cleanupKashidas (text) {
+    return text
+      .replace(/([0-9۰-۹]+)ـ+([0-9۰-۹]+)/g, '$1–$2')
+      .replace(/([^\s.])\u0640+(?![\s.])/g, '$1');
+  }
+
+  function fixPunctuationSpacing (text) {
+    return text
+      .replace(/[ \t\u200c]*([:;,؛،.؟?!]{1})/g, '$1')
+      .replace(/([:;,؛،.؟?!]{1})[ \t\u200c]*(?!\n|_{2})/g, '$1 ')
+      .replace(/([0-9۰-۹]+):\s+([0-9۰-۹]+)/g, '$1:$2')
+      .replace(/([0-9۰-۹]+)\. ([0-9۰-۹]+)/g, '$1.$2')
+      .replace(/([\w\-_]+)\. (ir|com|org|net|info|edu|me)([\s/\\\])»:;.])/g, '$1.$2$3')
+      .replace(/([؟?!])([ ]+)(?=[؟?!])/g, '$1');
+  }
+
+  function fixBracesSpacing (text) {
+    var replacement = ' $1$2$3 ';
+    return text
+      .replace(/[ \t\u200c]*(\()\s*([^)]+?)\s*?(\))[ \t\u200c]*/g, replacement)
+      .replace(/[ \t\u200c]*(\[)\s*([^\]]+?)\s*?(\])[ \t\u200c]*/g, replacement)
+      .replace(/[ \t\u200c]*(\{)\s*([^}]+?)\s*?(\})[ \t\u200c]*/g, replacement)
+      .replace(/[ \t\u200c]*(“)\s*([^”]+?)\s*?(”)[ \t\u200c]*/g, replacement)
+      .replace(/[ \t\u200c]*(«)\s*([^»]+?)\s*?(»)[ \t\u200c]*/g, replacement);
+  }
+
+  function fixBracesSpacingInside (text) {
+    var replacement = '$1$2$3';
+    return text
+      .replace(/(\()\s*([^)]+?)\s*?(\))/g, replacement)
+      .replace(/(\[)\s*([^\]]+?)\s*?(\])/g, replacement)
+      .replace(/(\{)\s*([^}]+?)\s*?(\})/g, replacement)
+      .replace(/(“)\s*([^”]+?)\s*?(”)/g, replacement)
+      .replace(/(«)\s*([^»]+?)\s*?(»)/g, replacement)
+      .replace(/(\(\[.*?\]\(.*?\))\s+(\))/g, '$1$2');
+  }
+
+  function markdownNormalizeBraces (text) {
+    return text
+      .replace(/! (\[.*?\])[ ]?(\(.*?\))[ ]?/g, '!$1$2')
+      .replace(/(\[.*?\])[ \t]+(\(.*?\))/g, '$1$2')
+      .replace(/\(\([ \t]*(.*?)[ \t]*\)\)/g, '(($1))')
+      .replace(/\[\[[ \t]*(.*?)[ \t]*\]\]/g, '[[$1]]')
+      .replace(/\{\{[ \t]*(.*?)[ \t]*\}\}/g, '{{$1}}')
+      .replace(/\{\{\{[ \t]*(.*?)[ \t]*\}\}\}/g, '{{{$1}}}')
+      .replace(/(\(\(.*\))[ \t]+(\))/g, '$1$2')
+      .replace(/(\[\[.*\])[ \t]+(\])/g, '$1$2')
+      .replace(/(\{\{.*\})[ \t]+(\})/g, '$1$2');
+  }
+
+  function markdownNormalizeLists (text) {
+    return text
+      .replace(/((\n|^)\*.*?)\n+(?=\n\*)/g, '$1')
+      .replace(/((\n|^)-.*?)\n+(?=\n-)/g, '$1')
+      .replace(/((\n|^)#.*?)\n+(?=\n#)/g, '$1');
+  }
+
+  function fixMiscSpacing (text) {
+    return text
+      .replace(/ \((ص|عج|س|ع|ره)\)/g, '($1)')
+      .replace(/ \[([0-9۰-۹]+)\]/g, '[$1]');
+  }
+
+  function fixDiacritics (text) {
+    return text
+      .replace(newRegExp('\u200c([' + charsDiacritic + '])'), '$1')
+      .replace(newRegExp('(.*)([' + charsDiacritic + ']){2,}(.*)'), '$1$2$3')
+      .replace(newRegExp('(\\S)[ ]+([' + charsDiacritic + '])'), '$1$2');
+  }
+
+  function removeDiacritics (text) {
+    return text
+      .replace(newRegExp('[' + charsDiacritic + ']+'), '');
+  }
+
+  function cleanupSpacing (text) {
+    return text
+      .replace(/([^_])([ ]{2,})(?![_]{2}|\n)/g, '$1 ')
+      .replace(/^\n([\t\u0020\u200c\u200d\u00a0]*)\n$/gm, '\n\n');
+  }
+
+  function cleanupLineBreaks (text) {
+    return text
+      .replace(/\n{2,}/g, '\n\n');
+  }
+
+  function cleanupBeginAndEnd (text) {
+    return text
+      .replace(/([\n]+)[ \t\u200c\u00a0]*/g, '$1')
+      .replace(/^[\s\u200c\u200e\u200f]+|[\s\u200c\u200e\u200f]+$/g, '');
+  }
+
+  function flipPunctuations (text) {
+    var end = ['-'];
+    var start = ['!', '.', '،', '…', '"'];
+    var before = [];
+    var after = [];
+
+    text = fixThreeDots(text);
+
+    for (var iStart = 0; iStart < start.length; iStart++) {
+      var sElement = start[iStart];
+      var sReg = newRegExp('^\\' + sElement, 'i');
+      if (sReg.test(text)) {
+        text = text.replace(sReg, '').trim();
+        after.push(sElement);
+      }
+    }
+
+    for (var iEnd = 0; iEnd < end.length; iEnd++) {
+      var eElement = end[iEnd];
+      var eReg = newRegExp('\\' + eElement + '$', 'i');
+      if (eReg.test(text)) {
+        text = text.replace(eReg, '').trim();
+        before.push(eElement);
+      }
+    }
+
+    for (var iBefore = 0; iBefore < before.length; iBefore++) {
+      text = before[iBefore] + ' ' + text;
+    }
+
+    for (var iAfter = 0; iAfter < after.length; iAfter++) {
+      text += after[iAfter];
+    }
+
+    return normalizeEllipsis(text);
+  }
+
+  function swapQuotes (text) {
+    return text
+      .replace(/(»)(.+?)(«)/g, '«$2»')
+      .replace(/(”)(.+?)(“)/g, '“$2”');
+  }
+
+  Virastar.prototype = {
+    defaults: defaults,
+    cleanup: cleanup,
+    convertPersianNumbers: convertPersianNumbers,
+    flipPunctuations: flipPunctuations,
+    swapQuotes: swapQuotes
+  };
+
+  return Virastar;
+}));
+
+        const input = document.getElementById('input');
+        const output = document.getElementById('output');
+        const virastar = new Virastar();
+
+        // Clean text as you type or paste
+        input.addEventListener('input', function() {
+            const cleanedText = virastar.cleanup(input.value);
+            output.value = cleanedText;
+        });
+
+        // Select all text in input box when clicked
+        input.addEventListener('click', function() {
+            this.select();
+        });
+
+        // Copy text to clipboard silently
+        function copyText() {
+            output.select();
+            document.execCommand('copy');
+        }
+    </script>
+</body>
+</html>
