@@ -134,6 +134,7 @@
   var charsPersian = 'ءاآأإئؤبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیةيك';
 
   var charsDiacritic = 'ًٌٍَُِّْ';
+  var charShadda = '\u0651';
 
   var patternURI = "([A-Za-z][A-Za-z0-9+\\-.]*):(?:(//)(?:((?:[A-Za-z0-9\\-._~!$&'()*+,;=:]|%[0-9A-Fa-f]{2})*)@)?((?:\\[(?:(?:(?:(?:[0-9A-Fa-f]{1,4}:){6}|::(?:[0-9A-Fa-f]{1,4}:){5}|(?:[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,1}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){3}|(?:(?:[0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){2}|(?:(?:[0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}:|(?:(?:[0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})?::)(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))|(?:(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})?::)|[Vv][0-9A-Fa-f]+\\.[A-Za-z0-9\\-._~!$&'()*+,;=:]+)\\]|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)|(?:[A-Za-z0-9\\-._~!$&'()*+,;=]|%[0-9A-Fa-f]{2})*))(?::([0-9]*))?((?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)|/((?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})+(?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)?)|((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})+(?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)|)(?:\\?((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*))?(?:\\#((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*))?";
   var patternAfter = '\\s.,;،؛!؟?"\'()[\\]{}“”«»';
@@ -820,8 +821,37 @@
   function fixDiacritics (text) {
     return text
       .replace(newRegExp('\u200c([' + charsDiacritic + '])'), '$1')
-      .replace(newRegExp('(.*)([' + charsDiacritic + ']){2,}(.*)'), '$1$2$3')
-      .replace(newRegExp('(\\S)[ ]+([' + charsDiacritic + '])'), '$1$2');
+      .replace(newRegExp('(\\S)[ ]+([' + charsDiacritic + '])'), '$1$2')
+      .replace(newRegExp('([' + charsDiacritic + '])[ ]+(?=[' + charsDiacritic + '])'), '$1')
+      .replace(newRegExp('([\u0600-\u06FF])([' + charsDiacritic + ']+)'), function (matched, letter, marks) {
+        var hasShadda = false;
+        var orderedMarks = [];
+        var seen = Object.create(null);
+
+        for (var i = 0; i < marks.length; i++) {
+          var mark = marks.charAt(i);
+
+          if (mark === charShadda) {
+            hasShadda = true;
+            continue;
+          }
+
+          if (seen[mark]) {
+            continue;
+          }
+
+          seen[mark] = true;
+          orderedMarks.push(mark);
+        }
+
+        var result = letter;
+
+        if (hasShadda) {
+          result += charShadda;
+        }
+
+        return result + orderedMarks.join('');
+      });
   }
 
   function removeDiacritics (text) {
