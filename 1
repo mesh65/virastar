@@ -134,7 +134,6 @@
   var charsPersian = 'ءاآأإئؤبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیةيك';
 
   var charsDiacritic = 'ًٌٍَُِّْ';
-  var charShadda = '\u0651';
 
   var patternURI = "([A-Za-z][A-Za-z0-9+\\-.]*):(?:(//)(?:((?:[A-Za-z0-9\\-._~!$&'()*+,;=:]|%[0-9A-Fa-f]{2})*)@)?((?:\\[(?:(?:(?:(?:[0-9A-Fa-f]{1,4}:){6}|::(?:[0-9A-Fa-f]{1,4}:){5}|(?:[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,1}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){3}|(?:(?:[0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){2}|(?:(?:[0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}:|(?:(?:[0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})?::)(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))|(?:(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})?::)|[Vv][0-9A-Fa-f]+\\.[A-Za-z0-9\\-._~!$&'()*+,;=:]+)\\]|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)|(?:[A-Za-z0-9\\-._~!$&'()*+,;=]|%[0-9A-Fa-f]{2})*))(?::([0-9]*))?((?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)|/((?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})+(?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)?)|((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})+(?:/(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})*)*)|)(?:\\?((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*))?(?:\\#((?:[A-Za-z0-9\\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*))?";
   var patternAfter = '\\s.,;،؛!؟?"\'()[\\]{}“”«»';
@@ -821,38 +820,15 @@
   function fixDiacritics (text) {
     return text
       .replace(newRegExp('\u200c([' + charsDiacritic + '])'), '$1')
-      .replace(newRegExp('(\\S)[ ]+([' + charsDiacritic + '])'), '$1$2')
-      .replace(newRegExp('([' + charsDiacritic + '])[ ]+(?=[' + charsDiacritic + '])'), '$1')
-      .replace(newRegExp('([\u0600-\u06FF])([' + charsDiacritic + ']+)'), function (matched, letter, marks) {
-        var hasShadda = false;
-        var orderedMarks = [];
-        var seen = Object.create(null);
-
-        for (var i = 0; i < marks.length; i++) {
-          var mark = marks.charAt(i);
-
-          if (mark === charShadda) {
-            hasShadda = true;
-            continue;
-          }
-
-          if (seen[mark]) {
-            continue;
-          }
-
-          seen[mark] = true;
-          orderedMarks.push(mark);
-        }
-
-        var result = letter;
-
-        if (hasShadda) {
-          result += charShadda;
-        }
-
-        return result + orderedMarks.join('');
-      });
-  }
+      .replace(newRegExp('(.*)([' + charsDiacritic + ']){2,}(.*)'), '$1$2$3')
+      .replace(newRegExp('(\\S)[ ]+([' + charsDiacritic + '])'), '$1$2');
+	  // شَدّه قبل از فتحه/کسره/ضمه
+      text = text.replace(newRegExp('([' + charsPersian + '])([\\u064E\\u064F\\u0650\\u064B\\u064C\\u064D])(\\u0651)'), '$1$3$2');
+	  // اگر بین حرف و حرکت ZWNJ بود
+	  text = text.replace(newRegExp('([' + charsPersian + '])\\u200c([\\u064E\\u064F\\u0650\\u064B\\u064C\\u064D])(\\u0651)'), '$1$3$2');
+	  // حالت نادرِ دو حرکت بعد از شدّه
+	  text = text.replace(newRegExp('([' + charsPersian + '])([\\u064E\\u064F\\u0650\\u064B\\u064C\\u064D])(\\u0651)([\\u064E\\u064F\\u0650\\u064B\\u064C\\u064D])'), '$1$3$2$4');
+  } 
 
   function removeDiacritics (text) {
     return text
@@ -866,8 +842,11 @@
   }
 
   function cleanupLineBreaks (text) {
-    return text
-      .replace(/\n{2,}/g, '\n\n');
+    // Replace any kind of line break with a single space
+    text = text.replace(/(\r\n|\n|\r)/gm, ' ');
+    // Replace multiple spaces (which may have been created by the above) with a single space
+    text = text.replace(/\s\s+/g, ' ');
+    return text;
   }
 
   function cleanupBeginAndEnd (text) {
@@ -932,7 +911,7 @@
 
         const input = document.getElementById('input');
         const output = document.getElementById('output');
-        const virastar = new Virastar();
+	    const virastar = new Virastar({ fix_diacritics: true });
 
         // Clean text as you type or paste
         input.addEventListener('input', function() {
